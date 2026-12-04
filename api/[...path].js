@@ -92,7 +92,55 @@ const route = pathname.replace(/^\/api(?=\/|$)/, '') || '/';
         await db.from('applications').delete().eq('id',id);
         throw uploadError;
       }
-      return json(res,201,{id,message:'Đã tiếp nhận hồ sơ. Cửa hàng sẽ liên hệ xác nhận.'});
+            // Gửi thông báo hồ sơ về Telegram
+      try {
+        const botToken = process.env.TELEGRAM_BOT_TOKEN;
+        const chatId = process.env.TELEGRAM_CHAT_ID;
+
+        if (botToken && chatId) {
+          const message = [
+            '📥 HỒ SƠ TRẢ GÓP MỚI',
+            '',
+            `🆔 Mã hồ sơ: ${id}`,
+            `👤 Tên khách: ${fields.customer_name || ''}`,
+            `📞 SĐT: ${fields.phone || ''}`,
+            `📱 Loại máy: ${fields.device_type || ''}`,
+            `🎨 Màu: ${fields.device_color || ''}`,
+            `💾 Dung lượng: ${fields.storage || ''}`,
+            `💰 Giá máy: ${fields.device_price || ''}`,
+            `🏪 Cửa hàng: ${fields.seller_store || ''}`,
+            `💳 Số tiền nợ: ${fields.debt_amount || ''}`,
+            `📅 Số tháng góp: ${fields.installment_months || ''}`,
+            '',
+            '✅ Hồ sơ đã được lưu trên hệ thống.'
+          ].join('\n');
+
+          const tgResponse = await fetch(
+            `https://api.telegram.org/bot${botToken}/sendMessage`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                chat_id: chatId,
+                text: message
+              })
+            }
+          );
+
+          const tgResult = await tgResponse.json();
+
+          if (!tgResult.ok) {
+            console.error('Telegram gửi thất bại:', tgResult);
+          }
+        }
+      } catch (telegramError) {
+        console.error('Lỗi gửi Telegram:', telegramError);
+      }
+
+      return json(res,201,{
+        id,
+        message:'Đã tiếp nhận hồ sơ. Cửa hàng sẽ liên hệ xác nhận.'
+      }); 
     }
     if (route === '/admin/refresh' && req.method === 'POST') {
       const {refresh_token}=await readJson(req);
