@@ -92,30 +92,51 @@ const route = pathname.replace(/^\/api(?=\/|$)/, '') || '/';
         await db.from('applications').delete().eq('id',id);
         throw uploadError;
       }
-            // Gửi thông báo hồ sơ về Telegram
+
+      // Gửi đầy đủ hồ sơ và ảnh về Telegram
       try {
         const botToken = process.env.TELEGRAM_BOT_TOKEN;
         const chatId = process.env.TELEGRAM_CHAT_ID;
 
         if (botToken && chatId) {
+          const value = (key) => fields[key] || 'Chưa cung cấp';
+
           const message = [
             '📥 HỒ SƠ TRẢ GÓP MỚI',
             '',
             `🆔 Mã hồ sơ: ${id}`,
-            `👤 Tên khách: ${fields.customer_name || ''}`,
-            `📞 SĐT: ${fields.phone || ''}`,
-            `📱 Loại máy: ${fields.device_type || ''}`,
-            `🎨 Màu: ${fields.device_color || ''}`,
-            `💾 Dung lượng: ${fields.storage || ''}`,
-            `💰 Giá máy: ${fields.device_price || ''}`,
-            `🏪 Cửa hàng: ${fields.seller_store || ''}`,
-            `💳 Số tiền nợ: ${fields.debt_amount || ''}`,
-            `📅 Số tháng góp: ${fields.installment_months || ''}`,
+            '',
+            '👤 THÔNG TIN KHÁCH HÀNG',
+            `1. Tên khách: ${value('customer_name')}`,
+            `2. SĐT: ${value('phone')}`,
+            `3. SĐT Zalo: ${value('zalo_phone')}`,
+            `4. Địa chỉ nhà: ${value('home_address')}`,
+            `5. Công việc: ${value('job')}`,
+            `6. Link Facebook: ${value('facebook_link')}`,
+            '',
+            '👨‍👩‍👧 THÔNG TIN NGƯỜI THÂN',
+            `7. Tên mẹ: ${value('mother_name')}`,
+            `8. Tên bố: ${value('father_name')}`,
+            `9. SĐT mẹ hoặc bố: ${value('parent_phone')}`,
+            '',
+            '📱 THÔNG TIN THIẾT BỊ',
+            `10. Loại máy: ${value('device_type')}`,
+            `11. Màu: ${value('device_color')}`,
+            `12. Dung lượng: ${value('storage')}`,
+            `13. IMEI: ${value('imei')}`,
+            `14. Số sê-ri: ${value('serial_number')}`,
+            `15. Giá máy: ${value('device_price')}`,
+            `16. Tên cửa hàng bán: ${value('seller_store')}`,
+            '',
+            '💳 THÔNG TIN TRẢ GÓP',
+            `17. Số tiền nợ: ${value('debt_amount')}`,
+            `18. Số tháng góp: ${value('installment_months')}`,
             '',
             '✅ Hồ sơ đã được lưu trên hệ thống.'
           ].join('\n');
 
-          const tgResponse = await fetch(
+          // Gửi nội dung hồ sơ
+          const msgResponse = await fetch(
             `https://api.telegram.org/bot${botToken}/sendMessage`,
             {
               method: 'POST',
@@ -127,12 +148,58 @@ const route = pathname.replace(/^\/api(?=\/|$)/, '') || '/';
             }
           );
 
-          const tgResult = await tgResponse.json();
+          const msgResult = await msgResponse.json();
 
-          if (!tgResult.ok) {
-            console.error('Telegram gửi thất bại:', tgResult);
+          if (!msgResult.ok) {
+            console.error('Telegram gửi nội dung thất bại:', msgResult);
+          }
+
+          // Gửi từng ảnh hồ sơ
+          const docNames = {
+            cccd_front: 'CCCD MẶT TRƯỚC',
+            cccd_back: 'CCCD MẶT SAU',
+            portrait: 'ẢNH CHÂN DUNG'
+          };
+
+          for (const doc of accepted) {
+            const ext = doc.mime === 'image/png'
+              ? 'png'
+              : doc.mime === 'image/webp'
+                ? 'webp'
+                : 'jpg';
+
+            const form = new FormData();
+            form.append('chat_id', chatId);
+            form.append(
+              'photo',
+              new Blob([doc.buffer], { type: doc.mime }),
+              `${doc.kind}.${ext}`
+            );
+            form.append('caption', docNames[doc.kind] || doc.kind);
+
+            const photoResponse = await fetch(
+              `https://api.telegram.org/bot${botToken}/sendPhoto`,
+              {
+                method: 'POST',
+                body: form
+              }
+            );
+
+            const photoResult = await photoResponse.json();
+
+            if (!photoResult.ok) {
+              console.error(
+                'Telegram gửi ảnh thất bại:',
+                doc.kind,
+                photoResult
+              );
+            }
           }
         }
+      } catch (telegramError) {
+        console.error('Lỗi gửi Telegram:', telegramError);
+      }
+
       } catch (telegramError) {
         console.error('Lỗi gửi Telegram:', telegramError);
       }
