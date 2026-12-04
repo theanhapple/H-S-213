@@ -1199,7 +1199,7 @@
             if(data.devicePrice<=0){showToast('Vui lòng nhập Giá máy hợp lệ!','error');return;}
             if(data.debtAmount<=0 || data.debtAmount>data.devicePrice){showToast('Số tiền nợ phải lớn hơn 0 và không vượt quá Giá máy!','error');return;}
             if(!data.photos.cccdFront || !data.photos.cccdBack || !data.photos.selfie){showToast('Vui lòng tải đủ 3 ảnh giấy tờ.','error');return;}
-            if(!document.getElementById('dataConsent').checked){showToast('Vui lòng xác nhận quyền cung cấp và xử lý dữ liệu.','error');return;}
+
             const payload={customer_name:data.customerName,phone:data.customerPhone,zalo_phone:data.zaloPhone,home_address:data.homeAddress,job:data.occupation,facebook_link:data.facebookLink,mother_name:data.motherName,father_name:data.fatherName,parent_phone:data.parentPhone,device_type:data.deviceModel,device_color:data.deviceColor,storage:data.deviceStorage,imei:data.deviceImei,serial_number:data.deviceSerial,device_price:String(data.devicePrice),seller_store:data.shopName,debt_amount:String(data.debtAmount),installment_months:String(data.installmentMonths),consent:'true'};
             const fd=new FormData(); Object.entries(payload).forEach(([k,v])=>fd.append(k,v));
             const photoFiles=[['cccd_front','cccdFront'],['cccd_back','cccdBack'],['portrait','selfie']];
