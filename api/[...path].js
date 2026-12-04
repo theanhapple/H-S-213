@@ -54,7 +54,8 @@ function ipHash(req) {
 }
 export const config = { api: { bodyParser: false, responseLimit: '5mb' } };
 export default async function handler(req,res) {
-  const route = '/' + (Array.isArray(req.query.path) ? req.query.path.join('/') : (req.query.path || ''));
+  const pathname = new URL(req.url, `https://${req.headers.host || 'localhost'}`).pathname;
+const route = pathname.replace(/^\/api(?=\/|$)/, '') || '/';
   try {
     if (req.method === 'OPTIONS') { res.status(204).end(); return; }
     if (route === '/applications' && req.method === 'POST') {
