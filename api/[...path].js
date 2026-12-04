@@ -226,7 +226,27 @@ const route = pathname.replace(/^\/api(?=\/|$)/, '') || '/';
       const {email,password}=await readJson(req);
       const {data,error}=await authClient.auth.signInWithPassword({email:String(email||'').trim().toLowerCase(),password:String(password||'')});
       if (error || !data?.user) return json(res,401,{error:'Email hoặc mật khẩu không đúng.'});
-      const {data:admin,error:adminErr}=await db.from('admin_users').select('email').eq('user_id',data.user.id).maybeSingle();
+      const { data: admin, error: adminErr } = await db
+  .from('admin_users')
+  .select('user_id,email')
+  .eq('user_id', data.user.id)
+  .maybeSingle();
+
+console.log('ADMIN CHECK:', {
+  authUserId: data.user.id,
+  admin,
+  error: adminErr?.message,
+  code: adminErr?.code
+});
+
+if (adminErr || !admin) {
+  await authClient.auth.signOut({ scope: 'local' });
+  return json(res, 403, {
+    error: adminErr
+      ? 'Lỗi kiểm tra quyền quản trị: ' + adminErr.message
+      : 'Không tìm thấy tài khoản trong danh sách quản trị.'
+  });
+}
       if (adminErr || !admin) { await authClient.auth.signOut({scope:'local'}); return json(res,403,{error:'Tài khoản chưa được cấp quyền quản trị.'}); }
       return json(res,200,{access_token:data.session.access_token,refresh_token:data.session.refresh_token,expires_at:data.session.expires_at,user:{email:admin.email||data.user.email}});
     }
