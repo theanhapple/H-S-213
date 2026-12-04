@@ -39,7 +39,6 @@ function parseMultipart(req) { return new Promise((resolve,reject)=>{
   bb.on('close',()=>failed?reject(new Error('Ảnh quá lớn hoặc số lượng ảnh không hợp lệ. Mỗi ảnh tối đa 1 MB.')):resolve({fields,files}));
   req.pipe(bb);
  }); }
-
 async function requireAdmin(req) {
   const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   if (!token) return null;
@@ -60,7 +59,6 @@ async function requireAdmin(req) {
 
   return { user, admin };
 }
-
 export const config = { api: { bodyParser: false, responseLimit: '5mb' } };
 export default async function handler(req,res) {
   const pathname = new URL(req.url, `https://${req.headers.host || 'localhost'}`).pathname;
