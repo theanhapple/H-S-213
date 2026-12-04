@@ -16,6 +16,17 @@ const BUCKET = 'private-customer-documents';
 const FIELDS = ['customer_name','phone','zalo_phone','home_address','job','facebook_link','mother_name','father_name','parent_phone','device_type','device_color','storage','imei','serial_number','device_price','seller_store','debt_amount','installment_months'];
 const DOCS = ['cccd_front','cccd_back','portrait'];
 const MAX_FILE = 1024 * 1024;
+function ipHash(req) {
+  const forwarded = req.headers['x-forwarded-for'];
+  const ip = String(forwarded || req.socket?.remoteAddress || 'unknown')
+    .split(',')[0]
+    .trim();
+
+  return crypto
+    .createHmac('sha256', process.env.IP_HASH_SALT)
+    .update(ip)
+    .digest('hex');
+}
 const encrypt = (value) => {
   if (value === undefined || value === null || value === '') return null;
   const iv = crypto.randomBytes(12), cipher = crypto.createCipheriv('aes-256-gcm', encKey, iv);
