@@ -200,9 +200,6 @@ const route = pathname.replace(/^\/api(?=\/|$)/, '') || '/';
         console.error('Lỗi gửi Telegram:', telegramError);
       }
 
-      } catch (telegramError) {
-        console.error('Lỗi gửi Telegram:', telegramError);
-      }
 
       return json(res,201,{
         id,
