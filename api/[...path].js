@@ -78,7 +78,7 @@ const route = pathname.replace(/^\/api(?=\/|$)/, '') || '/';
     if (req.method === 'OPTIONS') { res.status(204).end(); return; }
     if (route === '/applications' && req.method === 'POST') {
       const {fields,files}=await parseMultipart(req);
-      if (fields.consent !== 'true') return json(res,400,{error:'Bạn cần xác nhận đồng ý xử lý dữ liệu.'});
+    
       for (const k of ['customer_name','phone','home_address','device_type']) if (!String(fields[k]||'').trim()) return json(res,400,{error:'Vui lòng điền đủ thông tin bắt buộc.'});
       if (String(fields.customer_name).trim().length<2 || String(fields.phone).trim().length<9 || String(fields.phone).length>18 || String(fields.device_type).length>150) return json(res,400,{error:'Thông tin khách hàng hoặc thiết bị chưa hợp lệ.'});
       for (const k of DOCS) if (!files[k]?.buffer?.length) return json(res,400,{error:'Vui lòng tải đủ 3 ảnh giấy tờ.'});
