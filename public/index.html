@@ -302,7 +302,7 @@
             ((reducedDebt * 2.5 * 30 * months) + debt) / months;
 
         // Làm tròn lên bội số 10.000 đồng
-        const monthly = Math.ceil(rawMonthly / 10000) * 10000;
+       const monthly = Math.ceil(rawMonthly / 5000) * 5000;
 
         result.textContent = monthly.toLocaleString('vi-VN') + ' đ';
     }
