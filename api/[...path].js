@@ -119,6 +119,30 @@ const route = pathname.replace(/^\/api(?=\/|$)/, '') || '/';
         if (botToken && chatId) {
           const value = (key) => fields[key] || 'Chưa cung cấp';
 
+// Tính tiền góp hàng tháng theo công thức Thế Anh Apple
+const debtAmount = Number(
+  String(value('debt_amount') || '').replace(/\D/g, '')
+) || 0;
+
+const installmentMonths = Number(
+  value('installment_months')
+) || 0;
+
+let monthlyPayment = 0;
+
+if (debtAmount > 0 && installmentMonths >= 1 && installmentMonths <= 9) {
+  const rawMonthly =
+    ((debtAmount / 1000 * 2.5 * 30 * installmentMonths) + debtAmount)
+    / installmentMonths;
+
+  // Làm tròn lên bội số 5.000đ
+  monthlyPayment = Math.ceil(rawMonthly / 5000) * 5000;
+}
+
+const monthlyPaymentText = monthlyPayment > 0
+  ? monthlyPayment.toLocaleString('vi-VN') + ' đ'
+  : 'Chưa có';
+
           const message = [
             '📥 HỒ SƠ TRẢ GÓP MỚI',
             '',
@@ -146,11 +170,14 @@ const route = pathname.replace(/^\/api(?=\/|$)/, '') || '/';
             `15. Giá máy: ${value('device_price')}`,
             `16. Tên cửa hàng bán: ${value('seller_store')}`,
             '',
-            '💳 THÔNG TIN TRẢ GÓP',
-            `17. Số tiền nợ: ${value('debt_amount')}`,
-            `18. Số tháng góp: ${value('installment_months')}`,
-            '',
-            '✅ Hồ sơ đã được lưu trên hệ thống.'
+            
+'💳 THÔNG TIN TRẢ GÓP',
+`17. Số tiền nợ: ${value('debt_amount')}`,
+`18. Số tháng góp: ${value('installment_months')}`,
+`19. Tiền góp hàng tháng: ${monthlyPaymentText}`,
+'',
+'✅ Hồ sơ đã được lưu trên hệ thống.'
+
           ].join('\n');
 
           // Gửi nội dung hồ sơ
