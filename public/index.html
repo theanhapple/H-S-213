@@ -257,9 +257,68 @@
                                 <option value="8">8 tháng</option>
                                 <option value="9">9 tháng</option>
                             </select>
+                            
+<div class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+    <p class="text-xs font-bold text-emerald-700">
+        SỐ TIỀN KHÁCH PHẢI GÓP MỖI THÁNG
+    </p>
+    <div id="theAnhMonthlyPayment"
+         class="text-2xl font-extrabold text-emerald-700 mt-1">
+        0 đ
+    </div>
+    <p class="text-[11px] text-slate-500 mt-1">
+        Tự động tính theo kỳ hạn và số tiền nợ
+    </p>
+</div>
+
                         </div>
                     </div>
                 </div>
+
+<script>
+(function () {
+    const debtInput = document.getElementById('in_debtAmount');
+    const monthsSelect = document.getElementById('in_installmentMonths');
+    const monthPills = document.getElementById('monthPills');
+    const result = document.getElementById('theAnhMonthlyPayment');
+
+    function calculateTheAnhMonthlyPayment() {
+        const debt = Number(
+            String(debtInput.value).replace(/\D/g, '')
+        ) || 0;
+
+        const months = Number(monthsSelect.value) || 0;
+
+        if (debt <= 0 || months < 1 || months > 9) {
+            result.textContent = '0 đ';
+            return;
+        }
+
+        // Rút gọn tiền nợ về đơn vị nghìn đồng
+        const reducedDebt = debt / 1000;
+
+        // Công thức riêng của Thế Anh Apple
+        const rawMonthly =
+            ((reducedDebt * 2.5 * 30 * months) + debt) / months;
+
+        // Làm tròn lên bội số 10.000 đồng
+        const monthly = Math.ceil(rawMonthly / 10000) * 10000;
+
+        result.textContent = monthly.toLocaleString('vi-VN') + ' đ';
+    }
+
+    // Khách thay đổi số tiền nợ
+    debtInput.addEventListener('input', calculateTheAnhMonthlyPayment);
+
+    // Khách thay đổi số tháng bằng danh sách
+    monthsSelect.addEventListener('change', calculateTheAnhMonthlyPayment);
+
+    // Khách chọn nút 1T, 2T, 3T...9T
+    monthPills.addEventListener('click', calculateTheAnhMonthlyPayment);
+
+    calculateTheAnhMonthlyPayment();
+})();
+</script>
 
                 <!-- NHÓM B: THÔNG TIN KHÁCH HÀNG & NGƯỜI THÂN THAM CHIẾU (9 TRƯỜNG) -->
                 <div class="apple-card p-5 sm:p-7 space-y-5">
