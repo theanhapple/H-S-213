@@ -143,42 +143,41 @@ const monthlyPaymentText = monthlyPayment > 0
   ? monthlyPayment.toLocaleString('vi-VN') + ' đ'
   : 'Chưa có';
 
-          const message = [
-            '📥 HỒ SƠ TRẢ GÓP MỚI',
-            '',
-            `🆔 Mã hồ sơ: ${id}`,
-            '',
-            '👤 THÔNG TIN KHÁCH HÀNG',
-            `1. Tên khách: ${value('customer_name')}`,
-            `2. SĐT: ${value('phone')}`,
-            `3. SĐT Zalo: ${value('zalo_phone')}`,
-            `4. Địa chỉ nhà: ${value('home_address')}`,
-            `5. Công việc: ${value('job')}`,
-            `6. Link Facebook: ${value('facebook_link')}`,
-            '',
-            '👨‍👩‍👧 THÔNG TIN NGƯỜI THÂN',
-            `7. Tên mẹ: ${value('mother_name')}`,
-            `8. Tên bố: ${value('father_name')}`,
-            `9. SĐT mẹ hoặc bố: ${value('parent_phone')}`,
-            '',
-            '📱 THÔNG TIN THIẾT BỊ',
-            `10. Loại máy: ${value('device_type')}`,
-            `11. Màu: ${value('device_color')}`,
-            `12. Dung lượng: ${value('storage')}`,
-            `13. IMEI: ${value('imei')}`,
-            `14. Số sê-ri: ${value('serial_number')}`,
-            `15. Giá máy: ${value('device_price')}`,
-            `16. Tên cửa hàng bán: ${value('seller_store')}`,
-            '',
-            
-'💳 THÔNG TIN TRẢ GÓP',
-`17. Số tiền nợ: ${value('debt_amount')}`,
-`18. Số tháng góp: ${value('installment_months')}`,
-`19. Tiền góp hàng tháng: ${monthlyPaymentText}`,
-'',
-'✅ Hồ sơ đã được lưu trên hệ thống.'
-
-          ].join('\n');
+         
+const message = [
+  '📥 HỒ SƠ TRẢ GÓP MỚI',
+  '',
+  `🆔 Mã hồ sơ: ${id}`,
+  '',
+  '👤 THÔNG TIN KHÁCH HÀNG',
+  `1. Tên khách: ${value('customer_name')}`,
+  `2. SĐT: ${value('phone')}`,
+  `3. SĐT Zalo: ${value('zalo_phone')}`,
+  `4. Địa chỉ nhà: ${value('home_address')}`,
+  `5. Công việc: ${value('job')}`,
+  `6. Link Facebook: ${value('facebook_link')}`,
+  '',
+  '👨‍👩‍👧 THÔNG TIN NGƯỜI THÂN',
+  `7. Tên mẹ: ${value('mother_name')}`,
+  `8. Tên bố: ${value('father_name')}`,
+  `9. SĐT mẹ hoặc bố: ${value('parent_phone')}`,
+  '',
+  '📱 THÔNG TIN THIẾT BỊ',
+  `10. Loại máy: ${value('device_type')}`,
+  `11. Màu: ${value('device_color')}`,
+  `12. Dung lượng: ${value('storage')}`,
+  `13. IMEI: ${value('imei')}`,
+  `14. Số sê-ri: ${value('serial_number')}`,
+  `15. Giá máy: ${Math.round(Number(String(value('device_price')).replace(/\D/g, '')) / 1000)}`,
+  `16. Tên cửa hàng bán: ${value('seller_store')}`,
+  '',
+  '💳 THÔNG TIN TRẢ GÓP (ĐƠN VỊ: NGHÌN ĐỒNG)',
+  `17. Số tiền nợ: ${Math.round(debtAmount / 1000)}`,
+  `18. Số tháng góp: ${value('installment_months')}`,
+  `19. Tiền góp hàng tháng: ${Math.round(monthlyPayment / 1000)}`,
+  '',
+  '✅ Hồ sơ đã được lưu trên hệ thống.'
+].join('\n');
 
           // Gửi nội dung hồ sơ
           const msgResponse = await fetch(
