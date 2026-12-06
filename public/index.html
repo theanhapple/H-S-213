@@ -1,82 +1,271 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Thế Anh Apple — Hệ Thống Hồ Sơ Mua Máy Trả Góp</title>
-    <meta name="description" content="Cổng trực tuyến tiếp nhận hồ sơ trả góp; chỉ dùng sau khi cấu hình máy chủ, bảo mật và chính sách dữ liệu." />
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <style>
-        :root {
-            --apple-bg: #F5F5F7;
-            --apple-blue: #0071E3;
-            --apple-blue-hover: #0062C4;
-            --apple-text: #1D1D1F;
-        }
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
-            background-color: var(--apple-bg);
-            color: var(--apple-text);
-            -webkit-font-smoothing: antialiased;
-        }
-        .apple-card {
-            background: #FFFFFF;
-            border-radius: 20px;
-            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
-            border: 1px solid rgba(0, 0, 0, 0.05);
-        }
-        .apple-input {
-            width: 100%;
-            padding: 0.65rem 0.9rem;
-            border-radius: 12px;
-            border: 1px solid #D2D2D7;
-            background-color: #FFFFFF;
-            font-size: 0.875rem;
-            color: #1D1D1F;
-            transition: all 0.2s ease;
-        }
-        .apple-input:focus {
-            outline: none;
-            border-color: #0071E3;
-            box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.15);
-        }
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-up {
-            animation: fadeUp 0.25s ease-out forwards;
-        }
-        /* Cấu hình in A4 chuyên nghiệp */
-        @media print {
-            body * {
-                visibility: hidden;
-            }
-            #printA4Container, #printA4Container * {
-                visibility: visible;
-            }
-            #printA4Container {
-                position: fixed;
-                left: 0;
-                top: 0;
-                width: 100%;
-                background: #FFFFFF !important;
-                color: #000000 !important;
-                padding: 12mm !important;
-                margin: 0 !important;
-                box-shadow: none !important;
-            }
-            .no-print {
-                display: none !important;
-            }
-        }
+
+/* ==========================================
+   THE ANH APPLE - CUSTOMER REDESIGN
+   RED / ORANGE / GOLD
+   Chi ap dung cho trang khach hang
+========================================== */
+
+:root {
+    --taa-red: #dc2626;
+    --taa-red-dark: #991b1b;
+    --taa-orange: #f97316;
+    --taa-gold: #fbbf24;
+    --taa-cream: #fffaf3;
+    --taa-text: #292524;
+}
+
+/* Thanh điều hướng */
+header {
+    background: rgba(255, 255, 255, 0.94) !important;
+    border-bottom: 1px solid #fed7aa !important;
+    box-shadow: 0 4px 20px rgba(124, 45, 18, 0.06);
+}
+
+header .flex.items-center.gap-3.cursor-pointer > div:first-child {
+    background: linear-gradient(135deg, #991b1b, #f97316) !important;
+    box-shadow: 0 5px 15px rgba(220, 38, 38, 0.2);
+}
+
+header .flex.items-center.gap-3.cursor-pointer i {
+    color: #fcd34d !important;
+}
+
+header #tabBtn-form {
+    background: linear-gradient(120deg, #dc2626, #f97316) !important;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);
+}
+
+header #tabBtn-lookup:hover,
+header #tabBtn-admin:hover {
+    background: #fff1e6 !important;
+    color: #c2410c !important;
+}
+
+/* Nền riêng khu vực khách hàng */
+#view-form {
+    max-width: 1180px;
+    padding-top: 28px;
+    padding-bottom: 50px;
+}
+
+/* Banner chính */
+#view-form > div:first-child {
+    position: relative;
+    overflow: hidden;
+    border: 0 !important;
+    border-radius: 28px !important;
+    background: linear-gradient(
+        115deg,
+        #991b1b 0%,
+        #dc2626 35%,
+        #f97316 72%,
+        #fbbf24 115%
+    ) !important;
+    box-shadow: 0 16px 38px rgba(194, 65, 12, 0.2);
+    padding: 34px !important;
+}
+
+#view-form > div:first-child::after {
+    content: "";
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    border: 35px solid rgba(255,255,255,0.12);
+    border-radius: 50%;
+    right: -75px;
+    top: -110px;
+    pointer-events: none;
+}
+
+#view-form > div:first-child > div {
+    position: relative;
+    z-index: 1;
+}
+
+#view-form > div:first-child h1 {
+    font-size: clamp(25px, 4vw, 36px);
+    line-height: 1.2;
+    color: white !important;
+}
+
+#view-form > div:first-child p {
+    color: #fff7ed !important;
+    line-height: 1.7;
+}
+
+#view-form > div:first-child .text-blue-300 {
+    color: #fde68a !important;
+}
+
+/* Khung biểu mẫu */
+#view-form #installmentForm > .apple-card,
+#view-form #successWrapper .apple-card {
+    border: 1px solid #fed7aa !important;
+    border-radius: 23px !important;
+    box-shadow: 0 8px 28px rgba(124, 45, 18, 0.055);
+    background: #fff !important;
+    padding: 24px !important;
+}
+
+#view-form #installmentForm > .apple-card + .apple-card {
+    margin-top: 24px;
+}
+
+/* Tiêu đề từng nhóm */
+#view-form #installmentForm h2 {
+    color: #9a3412 !important;
+    font-weight: 800;
+}
+
+#view-form #installmentForm .rounded-full.bg-\[\#0071E3\] {
+    background: linear-gradient(135deg, #dc2626, #f97316) !important;
+    box-shadow: 0 3px 9px rgba(220, 38, 38, 0.2);
+}
+
+/* Ô nhập liệu */
+#view-form .apple-input {
+    min-height: 46px;
+    border: 1px solid #e7d5c8 !important;
+    border-radius: 12px !important;
+    background: #fffdfb !important;
+    color: #292524 !important;
+    transition: all 0.2s ease;
+}
+
+#view-form .apple-input:focus {
+    border-color: #f97316 !important;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.13) !important;
+    background: white !important;
+}
+
+#view-form label {
+    color: #44403c !important;
+    font-weight: 700;
+}
+
+/* Các nút chọn dung lượng và dòng máy */
+#view-form #quickDeviceList button,
+#view-form #in_deviceStorage ~ button {
+    border-radius: 10px;
+}
+
+/* Các nút chọn tháng */
+#view-form .m-pill {
+    border: 1px solid #fed7aa;
+    background: #fff7ed !important;
+    color: #9a3412 !important;
+}
+
+#view-form .m-pill:hover,
+#view-form .m-pill.bg-\[\#0071E3\] {
+    background: linear-gradient(120deg, #dc2626, #f97316) !important;
+    color: white !important;
+}
+
+/* Khung tính tiền góp */
+#view-form div:has(> #theAnhMonthlyPayment) {
+    border: 1px solid #fdba74 !important;
+    border-radius: 17px !important;
+    background: linear-gradient(120deg, #fff7ed, #ffedd5) !important;
+}
+
+#view-form div:has(> #theAnhMonthlyPayment) p,
+#view-form #theAnhMonthlyPayment {
+    color: #c2410c !important;
+}
+
+/* Khu vực tải ảnh */
+#view-form [id^="card-"] {
+    border: 2px dashed #fdba74 !important;
+    border-radius: 18px !important;
+    background: #fffaf5 !important;
+    padding: 15px !important;
+}
+
+#view-form [id^="card-"]:hover {
+    border-color: #f97316 !important;
+    background: #fff7ed !important;
+}
+
+#view-form [id^="previewBox-"] {
+    border-radius: 13px !important;
+    background: white !important;
+}
+
+#view-form [id^="actions-"] button:first-child {
+    background: linear-gradient(120deg, #dc2626, #f97316) !important;
+}
+
+#view-form [id^="actions-"] button:first-child:hover {
+    filter: brightness(0.95);
+}
+
+/* Các nút thao tác cuối biểu mẫu */
+#view-form #installmentForm button[type="submit"] {
+    background: linear-gradient(110deg, #b91c1c, #ea580c, #f59e0b) !important;
+    border: 0 !important;
+    border-radius: 15px !important;
+    box-shadow: 0 8px 18px rgba(220, 38, 38, 0.2) !important;
+    min-height: 55px;
+}
+
+#view-form #installmentForm button[type="submit"]:hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+}
+
+#view-form #installmentForm button[onclick="resetFormToNew()"],
+#view-form #installmentForm button[onclick="copyCurrentDraftZalo()"] {
+    border-radius: 14px !important;
+    min-height: 52px;
+}
+
+#view-form #installmentForm button[onclick="copyCurrentDraftZalo()"] {
+    background: #292524 !important;
+}
+
+/* Màn hình gửi hồ sơ thành công */
+#view-form #successWrapper .rounded-2xl.bg-\[\#1D1D1F\] {
+    background: linear-gradient(120deg, #991b1b, #ea580c) !important;
+}
+
+#view-form #successCode {
+    color: #fde68a !important;
+}
+
+/* Hiển thị trên điện thoại */
+@media (max-width: 640px) {
+    #view-form {
+        padding: 18px 12px 35px;
+    }
+
+    #view-form > div:first-child {
+        padding: 23px 19px !important;
+        border-radius: 21px !important;
+    }
+
+    #view-form #installmentForm > .apple-card {
+        padding: 17px !important;
+        border-radius: 18px !important;
+    }
+
+    #view-form #installmentForm h2 {
+        font-size: 15px;
+    }
+
+    #view-form #installmentForm {
+        gap: 17px;
+    }
+
+    #view-form [id^="card-"] {
+        padding: 12px !important;
+    }
+
+    #view-form #installmentForm button[type="submit"] {
+        width: 100%;
+    }
+}
+
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
