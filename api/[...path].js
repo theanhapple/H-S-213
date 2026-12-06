@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import Busboy from 'busboy';
 import crypto from 'node:crypto';
 import { fileTypeFromBuffer } from 'file-type';
-
+import { waitUntil } from '@vercel/functions';
 const url = process.env.SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const anonKey = process.env.SUPABASE_ANON_KEY;
@@ -148,8 +148,9 @@ try {
 }
 
       // Gửi đầy đủ hồ sơ và ảnh về Telegram
-      try {
-        const botToken = process.env.TELEGRAM_BOT_TOKEN;
+      const telegramTask = (async () => {
+  try {
+    const botToken = process.env.TELEGRAM_BOT_TOKEN;
         const chatId = process.env.TELEGRAM_CHAT_ID;
 
         if (botToken && chatId) {
@@ -276,9 +277,12 @@ const message = [
             }
           }
         }
-      } catch (telegramError) {
-        console.error('Lỗi gửi Telegram:', telegramError);
-      }
+        } catch (telegramError) {
+    console.error('Lỗi gửi Telegram:', telegramError);
+  }
+})();
+
+waitUntil(telegramTask);
 
 
       return json(res,201,{
