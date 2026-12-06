@@ -95,21 +95,57 @@ const route = pathname.replace(/^\/api(?=\/|$)/, '') || '/';
       for (const k of FIELDS) row[k+'_enc']=encrypt(fields[k]||'');
       const {error:insertErr}=await db.from('applications').insert(row);
       if (insertErr) throw insertErr;
-      const stored=[];
-      try {
-        for (const doc of accepted) {
-          const path=`${id}/${doc.kind}.${doc.mime==='image/png'?'png':doc.mime==='image/webp'?'webp':'jpg'}`;
-          const {error:upErr}=await db.storage.from(BUCKET).upload(path,doc.buffer,{contentType:doc.mime,upsert:false});
-          if (upErr) throw upErr;
-          stored.push({application_id:id,kind:doc.kind,storage_path:path,mime_type:doc.mime});
-        }
-        const {error:docErr}=await db.from('documents').insert(stored);
-        if (docErr) throw docErr;
-      } catch (uploadError) {
-        if (stored.length) await db.storage.from(BUCKET).remove(stored.map(x=>x.storage_path));
-        await db.from('applications').delete().eq('id',id);
-        throw uploadError;
-      }
+     
+const stored = accepted.map(doc => {
+  const ext = doc.mime === 'image/png'
+    ? 'png'
+    : doc.mime === 'image/webp'
+      ? 'webp'
+      : 'jpg';
+
+  return {
+    application_id: id,
+    kind: doc.kind,
+    storage_path: `${id}/${doc.kind}.${ext}`,
+    mime_type: doc.mime
+  };
+});
+
+try {
+  const uploadResults = await Promise.allSettled(
+    accepted.map(async (doc, index) => {
+      const { error } = await db.storage
+        .from(BUCKET)
+        .upload(stored[index].storage_path, doc.buffer, {
+          contentType: doc.mime,
+          upsert: false
+        });
+
+      if (error) throw error;
+    })
+  );
+
+  const failedUpload = uploadResults.find(
+    result => result.status === 'rejected'
+  );
+
+  if (failedUpload) throw failedUpload.reason;
+
+  const { error: docErr } = await db
+    .from('documents')
+    .insert(stored);
+
+  if (docErr) throw docErr;
+
+} catch (uploadError) {
+  await db.storage
+    .from(BUCKET)
+    .remove(stored.map(item => item.storage_path));
+
+  await db.from('applications').delete().eq('id', id);
+
+  throw uploadError;
+}
 
       // Gửi đầy đủ hồ sơ và ảnh về Telegram
       try {
