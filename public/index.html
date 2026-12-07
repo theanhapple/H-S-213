@@ -1622,31 +1622,113 @@ body:has(#view-form:not(.hidden)) > header #tabBtn-form {
         }
 
         // -------------------- GỬI & LƯU HỒ SƠ --------------------
-        async function handleFormSubmit(e) {
-            e.preventDefault();
-            const data=collectCurrentFormObject();
-            if(data.devicePrice<=0){showToast('Vui lòng nhập Giá máy hợp lệ!','error');return;}
-            if(data.debtAmount<=0 || data.debtAmount>data.devicePrice){showToast('Số tiền nợ phải lớn hơn 0 và không vượt quá Giá máy!','error');return;}
-            if(!data.photos.cccdFront || !data.photos.cccdBack || !data.photos.selfie){showToast('Vui lòng tải đủ 3 ảnh giấy tờ.','error');return;}
+        
+async function handleFormSubmit(e) {
+    e.preventDefault();
 
-            const payload={customer_name:data.customerName,phone:data.customerPhone,zalo_phone:data.zaloPhone,home_address:data.homeAddress,job:data.occupation,facebook_link:data.facebookLink,mother_name:data.motherName,father_name:data.fatherName,parent_phone:data.parentPhone,device_type:data.deviceModel,device_color:data.deviceColor,storage:data.deviceStorage,imei:data.deviceImei,serial_number:data.deviceSerial,device_price:String(data.devicePrice),seller_store:data.shopName,debt_amount:String(data.debtAmount),installment_months:String(data.installmentMonths),consent:'true'};
-            const fd=new FormData(); Object.entries(payload).forEach(([k,v])=>fd.append(k,v));
-            const photoFiles=[['cccd_front','cccdFront'],['cccd_back','cccdBack'],['portrait','selfie']];
-            for(const [field,key] of photoFiles){
-                const blob=await (await fetch(data.photos[key])).blob();
-                fd.append(field,blob,field+'.jpg');
-            }
-            const btn=document.querySelector('#installmentForm button[type="submit"]');
-            btn.disabled=true; btn.classList.add('opacity-60');
-            try{
-                const result=await api('/api/applications',{method:'POST',body:fd});
-                const rec={id:result.id||'ĐÃ TIẾP NHẬN',createdAt:new Date().toLocaleString('vi-VN'),status:'PENDING',...data};
-                lastCreatedId=rec.id; renderSuccessScreen(rec); showToast('Đã gửi hồ sơ lên hệ thống trực tuyến thành công!');
-            }catch(err){showToast(err.message,'error');}
-            finally{btn.disabled=false;btn.classList.remove('opacity-60');}
-        }
+    const data = collectCurrentFormObject();
 
-        function renderSuccessScreen(rec) {
+    if (data.devicePrice <= 0) {
+        showToast('Vui lòng nhập Giá máy hợp lệ!', 'error');
+        return;
+    }
+
+    if (data.debtAmount <= 0 || data.debtAmount > data.devicePrice) {
+        showToast('Số tiền nợ phải lớn hơn 0 và không vượt quá Giá máy!', 'error');
+        return;
+    }
+
+    if (!data.photos.cccdFront || !data.photos.cccdBack || !data.photos.selfie) {
+        showToast('Vui lòng tải đủ 3 ảnh giấy tờ.', 'error');
+        return;
+    }
+
+    const btn = document.querySelector('#installmentForm button[type="submit"]');
+
+    btn.disabled = true;
+    btn.classList.add('opacity-60');
+
+    try {
+        const payload = {
+            customer_name: data.customerName,
+            phone: data.customerPhone,
+            zalo_phone: data.zaloPhone,
+            home_address: data.homeAddress,
+            job: data.occupation,
+            facebook_link: data.facebookLink,
+            mother_name: data.motherName,
+            father_name: data.fatherName,
+            parent_phone: data.parentPhone,
+            device_type: data.deviceModel,
+            device_color: data.deviceColor,
+            storage: data.deviceStorage,
+            imei: data.deviceImei,
+            serial_number: data.deviceSerial,
+            device_price: String(data.devicePrice),
+            seller_store: data.shopName,
+            debt_amount: String(data.debtAmount),
+            installment_months: String(data.installmentMonths),
+            consent: 'true'
+        };
+
+        const photoFiles = [
+            ['cccd_front', 'cccdFront'],
+            ['cccd_back', 'cccdBack'],
+            ['portrait', 'selfie']
+        ];
+
+        // Chuyển đổi cả 3 ảnh cùng lúc
+        const photoBlobs = await Promise.all(
+            photoFiles.map(async ([field, key]) => {
+                const response = await fetch(data.photos[key]);
+
+                if (!response.ok) {
+                    throw new Error('Không thể xử lý ảnh. Vui lòng chọn lại ảnh.');
+                }
+
+                const blob = await response.blob();
+
+                return { field, blob };
+            })
+        );
+
+        const fd = new FormData();
+
+        Object.entries(payload).forEach(([key, value]) => {
+            fd.append(key, value);
+        });
+
+        photoBlobs.forEach(({ field, blob }) => {
+            fd.append(field, blob, field + '.jpg');
+        });
+
+        const result = await api('/api/applications', {
+            method: 'POST',
+            body: fd
+        });
+
+        const rec = {
+            id: result.id || 'ĐÃ TIẾP NHẬN',
+            createdAt: new Date().toLocaleString('vi-VN'),
+            status: 'PENDING',
+            ...data
+        };
+
+        lastCreatedId = rec.id;
+
+        renderSuccessScreen(rec);
+
+        showToast('Đã gửi hồ sơ lên hệ thống trực tuyến thành công!');
+
+    } catch (err) {
+        showToast(err.message, 'error');
+
+    } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+    }
+}
+
             document.getElementById('formWrapper').classList.add('hidden');
             document.getElementById('successWrapper').classList.remove('hidden');
 
