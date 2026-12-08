@@ -2014,6 +2014,10 @@ function renderSuccessScreen(rec) {
                                 <button onclick="openDetailModal('${r.id}')" class="px-3 py-1.5 rounded-xl bg-[#0071E3] hover:bg-[#0062C4] text-white text-xs font-bold transition">
                                     Chi tiết
                                 </button>
+                                <button onclick="openEditModal('${r.id}')"
+    class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">
+    Chỉnh sửa
+</button>
                                 <button onclick="copySavedZalo('${r.id}')" title="Copy 18 dòng Zalo" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
                                     <i data-lucide="copy" class="w-4 h-4"></i>
                                 </button>
@@ -2118,6 +2122,116 @@ function renderSuccessScreen(rec) {
 
             openModal('detailModal');
             lucide.createIcons();
+        }
+
+        // Mở biểu mẫu chỉnh sửa hồ sơ
+        function openEditModal(id) {
+            const rec = loadRecords().find(r => r.id === id);
+            if (!rec) return;
+
+            const editFields = [
+                ['customer_name', 'Tên khách hàng', 'customerName'],
+                ['device_type', 'Loại máy', 'deviceModel'],
+                ['device_color', 'Màu máy', 'deviceColor'],
+                ['storage', 'Dung lượng', 'deviceStorage'],
+                ['imei', 'IMEI', 'deviceImei'],
+                ['serial_number', 'Số sê-ri', 'deviceSerial'],
+                ['device_price', 'Giá máy', 'devicePrice'],
+                ['seller_store', 'Tên cửa hàng bán', 'shopName'],
+                ['home_address', 'Địa chỉ nhà', 'homeAddress'],
+                ['job', 'Công việc', 'occupation'],
+                ['phone', 'Số điện thoại', 'customerPhone'],
+                ['zalo_phone', 'Số điện thoại Zalo', 'zaloPhone'],
+                ['mother_name', 'Tên mẹ', 'motherName'],
+                ['father_name', 'Tên bố', 'fatherName'],
+                ['parent_phone', 'SĐT mẹ hoặc bố', 'parentPhone'],
+                ['facebook_link', 'Link Facebook', 'facebookLink'],
+                ['debt_amount', 'Số tiền nợ', 'debtAmount'],
+                ['installment_months', 'Số tháng góp', 'installmentMonths']
+            ];
+
+            document.getElementById('modalAppCode').textContent =
+                `CHỈNH SỬA HỒ SƠ: ${rec.id}`;
+
+            document.getElementById('modalCustomerTitle').textContent =
+                `Cập nhật thông tin — ${rec.customerName}`;
+
+            document.getElementById('detailModalBody').innerHTML = `
+                <form id="editApplicationForm"
+                    onsubmit="saveEditedRecord(event, '${rec.id}')">
+
+                    <div class="mb-4 rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-800">
+                        <strong>Lưu ý:</strong> Bạn chỉ đang chỉnh sửa 18 thông tin hồ sơ.
+                        Ba ảnh giấy tờ và trạng thái xét duyệt sẽ được giữ nguyên.
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        ${editFields.map(([key, label, property]) => `
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1.5">
+                                    ${label}
+                                </label>
+                                <input
+                                    type="text"
+                                    name="${key}"
+                                    value="${escapeHTML(String(rec[property] ?? ''))}"
+                                    class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-[#0071E3] focus:ring-2 focus:ring-blue-100"
+                                >
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 mt-5">
+                        <button type="submit"
+                            class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">
+                            Lưu thay đổi
+                        </button>
+
+                        <button type="button"
+                            onclick="openDetailModal('${rec.id}')"
+                            class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">
+                            Quay lại
+                        </button>
+                    </div>
+                </form>
+            `;
+
+            document.getElementById('detailModalFooter').innerHTML = '';
+            openModal('detailModal');
+        }
+
+        // Lưu thông tin hồ sơ đã chỉnh sửa
+        async function saveEditedRecord(event, id) {
+            event.preventDefault();
+
+            const form = document.getElementById('editApplicationForm');
+            if (!form) return;
+
+            const submitButton = form.querySelector('button[type="submit"]');
+            submitButton.disabled = true;
+            submitButton.textContent = 'Đang lưu...';
+
+            try {
+                const fields = Object.fromEntries(new FormData(form).entries());
+
+                await api(`/api/admin/applications/${encodeURIComponent(id)}`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ fields })
+                });
+
+                await refreshRecords();
+                renderAdminDashboard();
+                openDetailModal(id);
+
+                showToast('Đã cập nhật thông tin hồ sơ thành công!');
+            } catch (e) {
+                submitButton.disabled = false;
+                submitButton.textContent = 'Lưu thay đổi';
+                showToast(e.message || 'Không thể cập nhật hồ sơ.', 'error');
+            }
         }
 
         async function updateRecordStatus(id,newStatus){
