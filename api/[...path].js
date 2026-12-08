@@ -353,6 +353,58 @@ if (adminErr || !admin) {
         await db.from('audit_log').insert({admin_id:auth.user.id,action:`status:${status}`,application_id:statusMatch[1]});
         return json(res,200,{ok:true});
       }
+      
+      const editMatch=route.match(/^\/admin\/applications\/([0-9a-f-]+)$/i);
+      if(editMatch && req.method==='PATCH'){
+        const {fields}=await readJson(req);
+
+        if(!fields || typeof fields!=='object' || Array.isArray(fields)){
+          return json(res,400,{error:'Dữ liệu chỉnh sửa không hợp lệ.'});
+        }
+
+        for(const k of ['customer_name','phone','home_address','device_type']){
+          if(!String(fields[k]||'').trim()){
+            return json(res,400,{error:'Vui lòng điền đủ thông tin bắt buộc.'});
+          }
+        }
+
+        if(
+          String(fields.customer_name).trim().length<2 ||
+          String(fields.phone).trim().length<9 ||
+          String(fields.phone).length>18 ||
+          String(fields.device_type).length>150
+        ){
+          return json(res,400,{error:'Thông tin khách hàng hoặc thiết bị chưa hợp lệ.'});
+        }
+
+        const row={updated_at:new Date().toISOString()};
+
+        for(const k of FIELDS){
+          if(fields[k]===undefined){
+            return json(res,400,{error:`Thiếu thông tin: ${k}`});
+          }
+          row[k+'_enc']=encrypt(fields[k]);
+        }
+
+        const {data:updated,error:updateErr}=await db
+          .from('applications')
+          .update(row)
+          .eq('id',editMatch[1])
+          .select('id')
+          .maybeSingle();
+
+        if(updateErr) throw updateErr;
+        if(!updated) return json(res,404,{error:'Không tìm thấy hồ sơ.'});
+
+        await db.from('audit_log').insert({
+          admin_id:auth.user.id,
+          action:'edit',
+          application_id:editMatch[1]
+        });
+
+        return json(res,200,{ok:true});
+      }
+
       const deleteMatch=route.match(/^\/admin\/applications\/([0-9a-f-]+)$/i);
       if(deleteMatch && req.method==='DELETE'){
         const id=deleteMatch[1], {data:docs,error}=await db.from('documents').select('storage_path').eq('application_id',id); if(error)throw error;
